@@ -12,7 +12,7 @@
 
 ## 使用方法
 
-1. 直接用瀏覽器打開 `index.html`，或開啟 GitHub Pages 網址（如已啟用）。
+1. 直接用瀏覽器打開 `index.html`，或開啟線上版本 https://ilovemagicker.github.io/crypto-explorer-links/。
 2. 貼上交易哈希、地址、區塊高度或瀏覽器連結。
 3. 點選產生的連結，會在新分頁開啟對應的區塊瀏覽器。
 
