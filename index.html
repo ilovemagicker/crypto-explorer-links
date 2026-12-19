@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>區塊瀏覽器連結產生器 | Crypto Explorer Links</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--fg:#e8eaf0;--muted:#9aa3b5;--accent:#6ea8fe;--ok:#3ddc97;--bad:#ff6b6b;--line:#2a2f3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:12px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:#0f1117;color:var(--fg)}
+input:focus,select:focus{outline:2px solid var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+button{padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:#232838;color:var(--fg);font-size:15px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.result{margin-top:14px;padding:12px;border-radius:8px;border:1px solid var(--line);word-break:break-all}
+.result.ok{border-color:var(--ok)}
+.result.bad{border-color:var(--bad)}
+.ok-text{color:var(--ok);font-weight:600}
+.bad-text{color:var(--bad);font-weight:600}
+.muted{color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+a{color:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;margin-top:24px}
+
+.group{margin-top:12px}
+.group h2{font-size:1rem;margin:0 0 6px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#232838}
+.links a:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>區塊瀏覽器連結產生器</h1>
+  <p class="sub">Crypto Explorer Links · 輸入交易哈希、地址或區塊，自動辨識並產生 mempool.space、Etherscan、Solscan 等公開瀏覽器連結。</p>
+  <div class="card">
+    <label for="q">交易哈希、地址、區塊高度，或已有的瀏覽器連結</label>
+    <input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 0x… 交易哈希、bc1q… 地址">
+    <div class="actions"><button id="clear" type="button">清除</button></div>
+    <div id="out" class="result" hidden aria-live="polite"></div>
+  </div>
+  <div class="card muted">
+    本工具只在本地組合網址，不會呼叫任何 API，也不需要金鑰。連結會在新分頁開啟。以太坊連結預設指向以太坊主網的瀏覽器。請勿輸入私鑰或助記詞。
+  </div>
+  <footer>純前端靜態頁，可離線產生連結。原始碼：<a href="https://github.com/ilovemagicker/crypto-explorer-links">github.com/ilovemagicker/crypto-explorer-links</a></footer>
+</main>
+<script src="links.js"></script>
+<script>
+(function () {
+  var q = document.getElementById('q'), out = document.getElementById('out');
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function run() {
+    var r = ExplorerLinks.analyze(q.value);
+    if (r.empty) { out.hidden = true; return; }
+    out.hidden = false;
+    if (!r.ok) { out.className = 'result bad'; out.innerHTML = '<span class="bad-text">' + esc(r.error) + '</span>'; return; }
+    out.className = 'result ok';
+    out.innerHTML = (r.matches.length > 1 ? '<p class="muted">輸入可能有多種意思，以下全部列出：</p>' : '') + r.matches.map(function (m) {
+      return '<div class="group"><h2>' + esc(m.label) + '</h2><div class="v muted" style="margin-bottom:6px">' + esc(m.value) + '</div><div class="links">' +
+        m.links.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + ' ↗</a>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  q.addEventListener('input', run);
+  document.getElementById('clear').addEventListener('click', function () { q.value = ''; out.hidden = true; q.focus(); });
+})();
+</script>
+</body>
+</html>
